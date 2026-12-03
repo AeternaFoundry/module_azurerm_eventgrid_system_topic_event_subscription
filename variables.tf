@@ -287,6 +287,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.event_delivery_schema == null || (contains(["CloudEventSchemaV1_0", "CustomInputSchema", "EventGridSchema"], v.event_delivery_schema))
+      )
+    ])
+    error_message = "must be one of: CloudEventSchemaV1_0, CustomInputSchema, EventGridSchema"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
         v.expiration_time_utc == null || (length(v.expiration_time_utc) > 0)
       )
     ])
@@ -479,6 +495,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.delivery_identity == null || (contains(["SystemAssigned", "UserAssigned"], v.delivery_identity.type))
+      )
+    ])
+    error_message = "must be one of: SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.dead_letter_identity == null || (contains(["SystemAssigned", "UserAssigned"], v.dead_letter_identity.type))
+      )
+    ])
+    error_message = "must be one of: SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
         v.storage_blob_dead_letter_destination == null || (length(v.storage_blob_dead_letter_destination.storage_blob_container_name) > 0)
       )
     ])
@@ -508,6 +540,6 @@ EOT
     ])
     error_message = "must be one of: Static, Dynamic"
   }
-  # Note: 19 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
