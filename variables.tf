@@ -101,6 +101,11 @@ Optional:
         - case_sensitive (optional)
         - subject_begins_with (optional)
         - subject_ends_with (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - webhook_endpoint (block):
         - active_directory_app_id_or_uri (optional)
         - active_directory_tenant_id (optional)
@@ -235,6 +240,12 @@ EOT
       case_sensitive      = optional(bool)
       subject_begins_with = optional(string)
       subject_ends_with   = optional(string)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     webhook_endpoint = optional(object({
       active_directory_app_id_or_uri    = optional(string)
