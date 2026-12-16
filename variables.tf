@@ -309,7 +309,7 @@ EOT
         v.event_delivery_schema == null || (contains(["CloudEventSchemaV1_0", "CustomInputSchema", "EventGridSchema"], v.event_delivery_schema))
       )
     ])
-    error_message = "must be one of: CloudEventSchemaV1_0, CustomInputSchema, EventGridSchema"
+    error_message = "must be one of: \"CloudEventSchemaV1_0\", \"CustomInputSchema\", \"EventGridSchema\""
   }
   validation {
     condition = alltrue([
@@ -318,6 +318,54 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.azure_function_endpoint == null || (can(regex("^(/[^/]+/[^/]+)+$", v.azure_function_endpoint.function_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.eventhub_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.eventhub_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.hybrid_connection_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.hybrid_connection_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.service_bus_queue_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.service_bus_queue_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.service_bus_topic_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.service_bus_topic_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.storage_queue_endpoint == null || (can(regex("^(/[^/]+/[^/]+)+$", v.storage_queue_endpoint.storage_account_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -509,7 +557,7 @@ EOT
         v.delivery_identity == null || (contains(["SystemAssigned", "UserAssigned"], v.delivery_identity.type))
       )
     ])
-    error_message = "must be one of: SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"SystemAssigned\", \"UserAssigned\""
   }
   validation {
     condition = alltrue([
@@ -517,7 +565,15 @@ EOT
         v.dead_letter_identity == null || (contains(["SystemAssigned", "UserAssigned"], v.dead_letter_identity.type))
       )
     ])
-    error_message = "must be one of: SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"SystemAssigned\", \"UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_system_topic_event_subscriptions : (
+        v.storage_blob_dead_letter_destination == null || (can(regex("^(/[^/]+/[^/]+)+$", v.storage_blob_dead_letter_destination.storage_account_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -549,8 +605,8 @@ EOT
         v.delivery_property == null || alltrue([for item in v.delivery_property : (contains(["Static", "Dynamic"], item.type))])
       )
     ])
-    error_message = "must be one of: Static, Dynamic"
+    error_message = "must be one of: \"Static\", \"Dynamic\""
   }
-  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
